@@ -7,10 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Descompactar projeto
+        with:
+          fetch-depth: 0
+      - name: Descompactar o zip mais recente
         run: |
-          test -f MouseSwipe.zip || { echo "Suba o MouseSwipe.zip no repositorio"; exit 1; }
-          unzip -q -o MouseSwipe.zip
+          f=$(for z in MouseSwipe*.zip; do echo "$(git log -1 --format=%ct -- "$z") $z"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Usando: $f"
+          unzip -q -o "$f"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
